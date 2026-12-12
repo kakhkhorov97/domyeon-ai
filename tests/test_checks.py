@@ -1,21 +1,25 @@
 from domyeon.checks import find_problems
-from domyeon.models import Building, Room, load_building
+from domyeon.models import Building, Layout, PlacedRoom, load_layout
+
+
+def layout(width, depth, *rooms):
+    """rooms are (name, x, y, width, depth) in metres."""
+    placed = tuple(PlacedRoom(name=n, x=x, y=y, width=w, depth=d) for n, x, y, w, d in rooms)
+    return Layout(building=Building(width=width, depth=depth), rooms=placed)
 
 
 def test_example_has_no_problems():
-    assert find_problems(load_building("examples/house.json")) == []
+    assert find_problems(load_layout("examples/house.json")) == []
 
 
 def test_rooms_sharing_a_wall_are_fine():
-    rooms = (Room("A", 0, 0, 5000, 4000), Room("B", 5000, 0, 5000, 4000))
-    assert find_problems(Building(10000, 4000, rooms)) == []
+    assert find_problems(layout(10, 4, ("A", 0, 0, 5, 4), ("B", 5, 0, 5, 4))) == []
 
 
 def test_room_outside_the_building():
-    rooms = (Room("A", 8000, 0, 3000, 4000),)
-    assert find_problems(Building(10000, 4000, rooms)) == ["A goes outside the building"]
+    assert find_problems(layout(10, 4, ("A", 8, 0, 3, 4))) == ["A goes outside the building"]
 
 
 def test_overlapping_rooms():
-    rooms = (Room("A", 0, 0, 6000, 4000), Room("B", 5000, 0, 5000, 4000))
-    assert find_problems(Building(10000, 4000, rooms)) == ["A and B overlap by 4.00 m²"]
+    problems = find_problems(layout(10, 4, ("A", 0, 0, 6, 4), ("B", 5, 0, 5, 4)))
+    assert problems == ["A and B overlap by 4.0 m² · 1.2 평"]

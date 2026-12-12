@@ -9,7 +9,14 @@ matplotlib.use("Agg")  # draw to a file, no window needed
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
 
-from .models import Building
+# Labels contain Korean (평). Use the first Korean font this computer has:
+# macOS, Windows, then fonts often installed on Linux. DejaVu Sans is the fallback.
+plt.rcParams["font.family"] = [
+    "Apple SD Gothic Neo", "Malgun Gothic", "NanumGothic", "Noto Sans CJK KR", "DejaVu Sans",
+]
+
+from .models import Layout
+from .units import format_area, format_length
 
 
 def _dimension(ax, start, end, text, rotation=0):
@@ -19,13 +26,14 @@ def _dimension(ax, start, end, text, rotation=0):
             backgroundcolor="white")
 
 
-def draw_plan(building: Building, output: str | Path) -> None:
+def draw_plan(layout: Layout, output: str | Path) -> None:
+    building = layout.building
     fig, ax = plt.subplots(figsize=(10, 8))
 
-    for room in building.rooms:
+    for room in layout.rooms:
         ax.add_patch(Rectangle((room.x, room.y), room.width, room.depth,
                                fill=False, linewidth=1.5))
-        label = f"{room.name}\n{room.area_m2:.1f} m²"
+        label = f"{room.name}\n{format_area(room.area_mm2)}"
         ax.text(room.x + room.width / 2, room.y + room.depth / 2, label,
                 ha="center", va="center")
 
@@ -34,8 +42,8 @@ def draw_plan(building: Building, output: str | Path) -> None:
                            fill=False, linewidth=4))
 
     gap = max(building.width, building.depth) * 0.06
-    _dimension(ax, (0, -gap), (building.width, -gap), f"{building.width:,}")
-    _dimension(ax, (-gap, 0), (-gap, building.depth), f"{building.depth:,}", 90)
+    _dimension(ax, (0, -gap), (building.width, -gap), format_length(building.width))
+    _dimension(ax, (-gap, 0), (-gap, building.depth), format_length(building.depth), 90)
 
     ax.set_xlim(-gap * 2, building.width + gap)
     ax.set_ylim(-gap * 2, building.depth + gap)
