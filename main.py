@@ -1,5 +1,6 @@
 import argparse
 
+from domyeon.checks import find_problems
 from domyeon.draw import draw_plan
 from domyeon.models import load_building
 
@@ -10,7 +11,11 @@ def main():
     parser.add_argument("-o", "--output", default="plan.png", help="image file")
     args = parser.parse_args()
 
-    draw_plan(load_building(args.input), args.output)
+    building = load_building(args.input)
+    for problem in find_problems(building):
+        print(f"Warning: {problem}")
+
+    draw_plan(building, args.output)
     print(f"Saved {args.output}")
 
 
