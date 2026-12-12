@@ -1,0 +1,11 @@
+{
+  "width": 10000,
+  "depth": 8000,
+  "rooms": [
+    {"name": "Living room", "x": 0, "y": 0, "width": 6000, "depth": 4500},
+    {"name": "Kitchen", "x": 6000, "y": 0, "width": 4000, "depth": 4500},
+    {"name": "Bedroom 1", "x": 0, "y": 4500, "width": 4000, "depth": 3500},
+    {"name": "Bedroom 2", "x": 4000, "y": 4500, "width": 3500, "depth": 3500},
+    {"name": "Bathroom", "x": 7500, "y": 4500, "width": 2500, "depth": 3500}
+  ]
+}
