@@ -13,19 +13,19 @@ def room_shape(room: PlacedRoom):
 
 
 def find_problems(layout: Layout) -> list[str]:
-    """Return a readable message for each problem. An empty list means the layout is fine."""
+    """Return a Korean message for each problem. An empty list means the layout is fine."""
     problems = []
     outline = box(0, 0, layout.building.width, layout.building.depth)
     shapes = [(room, room_shape(room)) for room in layout.rooms]
 
     for room, shape in shapes:
         if not outline.contains(shape):
-            problems.append(f"{room.name} goes outside the building")
+            problems.append(f"{room.name}이(가) 건물 밖으로 나갑니다")
 
     # Rooms may share a wall; only a shared area counts as an overlap.
     for (a, shape_a), (b, shape_b) in combinations(shapes, 2):
         overlap_mm2 = round(shape_a.intersection(shape_b).area)
         if overlap_mm2 > 0:
-            problems.append(f"{a.name} and {b.name} overlap by {format_area(overlap_mm2)}")
+            problems.append(f"{a.name}와(과) {b.name}이(가) {format_area(overlap_mm2)} 겹칩니다")
 
     return problems

@@ -32,8 +32,8 @@ gives interior design recommendations.
 
 | User | Wants |
 | --- | --- |
-| Home owner / small builder (primary) | Explore layouts for a lot before paying an architect; bring a clear brief to the architect. |
-| Architect / designer (secondary) | Quickly produce option studies, export DXF to continue in CAD. |
+| Interior and construction professionals in Korea (primary) | Quickly turn a client's wishes or a site measurement (실측) into a clean plan, show options to the client, export DXF to continue in CAD. |
+| Home owners (secondary) | Explore layouts and bring a clear brief to a professional. |
 
 Use cases, in priority order:
 
@@ -149,12 +149,17 @@ marked as such.
 ## 5. Units, coordinates and area
 
 - All lengths are **integer millimetres**. No floats in the domain model; area is computed.
+- As on Korean drawings, a **plain number means millimetres** (`3600`, `10,000`). Other units can be
+  written: `4.5m`, `4.5미터`, `350cm`. A plain number below 100 is refused with a hint, because it is
+  almost always metres typed without a unit.
+- Dimensions on drawings are written in millimetres without a unit (`10,000`).
 - Origin at the building's bottom-left exterior corner, x to the right, y up (north up by default).
 - **Wall thickness** — decision needed (section 12). Today rooms are zero-thickness rectangles.
   Real Korean plans measure area by **wall centre line** (벽체 중심선). Proposal: rooms are stored
   by their centre-line rectangles; walls are drawn with thickness around those lines; areas are
   reported by centre line, which matches how 전용면적 is normally calculated.
-- Areas shown in **m² and 평** (1 평 = 3.3058 m²) because Korean users think in 평.
+- Areas shown in **㎡ and 평** (1평 = 400/121 ≈ 3.3058㎡), e.g. `27.0㎡ (8.2평)`, because quotes and
+  conversations in Korea use 평.
 
 ---
 
@@ -346,7 +351,7 @@ rectangle. If it is slow, we show a light outline while dragging and apply the e
 
 | # | Decision | Recommendation |
 | --- | --- | --- |
-| 1 | Primary user: home owner or architect? | Home owner first; architect features (DXF) as export. |
+| 1 | Primary user | **Decided: Korean interior and construction professionals**; home owners second. |
 | 2 | Korea-only rules, or country-neutral with a Korean rule pack? | Neutral core + `regulations_kr` pack. |
 | 3 | Wall thickness and how area is measured | Centre-line rooms, walls drawn with thickness, area by centre line. |
 | 4 | Input of the brief: requirements only, or also fixed room positions? | Both: a brief can pin some rooms and leave the rest to the generator. |
@@ -354,7 +359,7 @@ rectangle. If it is slow, we show a light outline while dragging and apply the e
 | 6 | Storage | Project folders with JSON first. |
 | 7 | Local app or hosted multi-user app | Local single-user first; hosting in stage 7. |
 | 8 | UI framework | **Decided: NiceGUI** (needed for the manual editor). |
-| 9 | Language of the UI and drawings | Korean + English labels? To decide. |
+| 9 | Language of the UI and drawings | **Decided: Korean.** Code, comments and README stay in English. |
 | 10 | Deterministic layout solver as fallback to AI | Later, after stage 4 shows how reliable the AI is. |
 
 ---

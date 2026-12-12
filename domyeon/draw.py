@@ -7,16 +7,18 @@ import matplotlib
 matplotlib.use("Agg")  # draw to a file, no window needed
 
 import matplotlib.pyplot as plt
+from matplotlib import font_manager
 from matplotlib.patches import Rectangle
 
-# Labels contain Korean (평). Use the first Korean font this computer has:
-# macOS, Windows, then fonts often installed on Linux. DejaVu Sans is the fallback.
-plt.rcParams["font.family"] = [
-    "Apple SD Gothic Neo", "Malgun Gothic", "NanumGothic", "Noto Sans CJK KR", "DejaVu Sans",
-]
+# Room names and labels are Korean. Use the Korean fonts this computer has (macOS, Windows,
+# then fonts often installed on Linux). Only installed ones are listed, so Matplotlib
+# doesn't log a "font not found" line for every character.
+_KOREAN_FONTS = ["Apple SD Gothic Neo", "Malgun Gothic", "NanumGothic", "Noto Sans CJK KR"]
+_installed = {font.name for font in font_manager.fontManager.ttflist}
+plt.rcParams["font.family"] = [f for f in _KOREAN_FONTS if f in _installed] + ["DejaVu Sans"]
 
 from .models import Layout
-from .units import format_area, format_length
+from .units import format_area, format_mm
 
 
 def _dimension(ax, start, end, text, rotation=0):
@@ -42,8 +44,8 @@ def draw_plan(layout: Layout, output: str | Path) -> None:
                            fill=False, linewidth=4))
 
     gap = max(building.width, building.depth) * 0.06
-    _dimension(ax, (0, -gap), (building.width, -gap), format_length(building.width))
-    _dimension(ax, (-gap, 0), (-gap, building.depth), format_length(building.depth), 90)
+    _dimension(ax, (0, -gap), (building.width, -gap), format_mm(building.width))
+    _dimension(ax, (-gap, 0), (-gap, building.depth), format_mm(building.depth), 90)
 
     ax.set_xlim(-gap * 2, building.width + gap)
     ax.set_ylim(-gap * 2, building.depth + gap)
